@@ -1,0 +1,24 @@
+services:
+  # Web Service for Backend API
+  - type: web
+    name: pet-adoption-backend
+    runtime: php
+    buildCommand: echo "No build needed for PHP"
+    startCommand: "php backend/start.php"
+    envVars:
+      - key: DB_HOST
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASS
+        sync: false
+
+  # MySQL Database
+  - type: mysql
+    name: pet-adoption-db
+    plan: free
+    databaseName: pet_adoption_db
+    user: pet_user
+
