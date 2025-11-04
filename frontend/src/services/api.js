@@ -98,10 +98,14 @@ export const lostPetsAPI = {
   },
 
   report: async (data) => {
+    // If data is FormData, send it as is, otherwise convert to JSON
+    const headers = data instanceof FormData ? {} : { 'Content-Type': 'application/json' };
+    const body = data instanceof FormData ? data : JSON.stringify(data);
+
     const response = await fetch(`${API_BASE}/lost-pets.php`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
+      headers,
+      body
     });
     return response.json();
   }
@@ -114,10 +118,14 @@ export const foundPetsAPI = {
   },
 
   report: async (data) => {
+    // If data is FormData, send it as is, otherwise convert to JSON
+    const headers = data instanceof FormData ? {} : { 'Content-Type': 'application/json' };
+    const body = data instanceof FormData ? data : JSON.stringify(data);
+
     const response = await fetch(`${API_BASE}/found-pets.php`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
+      headers,
+      body
     });
     return response.json();
   }

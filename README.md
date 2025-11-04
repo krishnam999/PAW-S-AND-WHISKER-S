@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Pet Adoption Platform
 
 A complete pet adoption website built with React frontend and PHP backend, designed to help pets find loving homes and reconnect lost pets with their families.
@@ -231,7 +230,14 @@ Contributions, issues, and feature requests are welcome!
 ## 📧 Support
 
 For support, please open an issue in the GitHub repository.
-=======
-# Paw-s-and-Whisker-s
-PET ADOPTION AND REPORTING PLATFROM
->>>>>>> 03e2a28253537af735972fe56b01eed5099b41eb
+
+---
+
+## 📚 Additional Documentation
+
+For more detailed information, check out:
+- **[QUICK_START.md](QUICK_START.md)** - Quick 10-minute deployment guide
+- **[DEPLOYMENT.md](DEPLOYMENT.md)** - Complete deployment instructions
+- **[ENV_SETUP.md](ENV_SETUP.md)** - Environment variables guide
+- **[DEPLOYMENT_CHECKLIST.md](DEPLOYMENT_CHECKLIST.md)** - Deployment checklist
+- **[CHANGES.md](CHANGES.md)** - Summary of all changes made

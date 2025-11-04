@@ -11,16 +11,35 @@ const ReportFound = () => {
     foundLocation: '',
     foundDate: '',
     contactInfo: '',
-    image_path: ''
   });
+
+  const [file, setFile] = useState(null);
+  const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  // handle normal text inputs
   const handleChange = (e) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
     });
+  };
+
+  // handle file input / drag-drop
+  const handleFileChange = (file) => {
+    if (file && file.type.startsWith("image/")) {
+      setFile(file);
+      setPreview(URL.createObjectURL(file));
+    } else {
+      setError("Please upload a valid image file.");
+    }
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    const droppedFile = e.dataTransfer.files[0];
+    handleFileChange(droppedFile);
   };
 
   const handleSubmit = async (e) => {
@@ -29,7 +48,15 @@ const ReportFound = () => {
     setError('');
 
     try {
-      const response = await foundPetsAPI.report(formData);
+      const data = new FormData();
+      Object.keys(formData).forEach((key) => {
+        data.append(key, formData[key]);
+      });
+      if (file) {
+        data.append('image', file);
+      }
+
+      const response = await foundPetsAPI.report(data);
       if (response.success) {
         alert('Found pet report submitted successfully! It will be visible after approval.');
         navigate('/lost-and-found');
@@ -47,15 +74,13 @@ const ReportFound = () => {
   return (
     <div className="container mx-auto px-4 py-8">
       <div className="max-w-2xl mx-auto">
-        {/* Header */}
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-800 mb-4">Report a Found Pet</h1>
           <p className="text-gray-600">
-            Help reunite a lost pet with its family. Provide as much information as possible about the pet you found.
+            Help reunite a lost pet with its family. Provide as much information as possible.
           </p>
         </div>
 
-        {/* Form */}
         <div className="bg-white p-6 rounded-lg shadow-md">
           {error && (
             <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
@@ -63,11 +88,11 @@ const ReportFound = () => {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Pet Information */}
+          <form onSubmit={handleSubmit} className="space-y-6" onDragOver={(e) => e.preventDefault()} onDrop={handleDrop}>
+            {/* Pet Info */}
             <div>
               <h3 className="text-lg font-semibold mb-4 text-gray-800">Pet Information</h3>
-              
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -78,7 +103,7 @@ const ReportFound = () => {
                     value={formData.type}
                     onChange={handleChange}
                     required
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                   >
                     <option value="">Select Type</option>
                     <option value="dog">Dog</option>
@@ -98,8 +123,8 @@ const ReportFound = () => {
                     name="breed"
                     value={formData.breed}
                     onChange={handleChange}
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="e.g., Golden Retriever, Siamese, etc."
+                    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
+                    placeholder="e.g., Golden Retriever"
                   />
                 </div>
               </div>
@@ -114,16 +139,15 @@ const ReportFound = () => {
                   onChange={handleChange}
                   required
                   rows="4"
-                  className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Describe the pet's appearance, color, size, distinctive features, collar, etc."
+                  className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
+                  placeholder="Describe the pet's appearance, color, etc."
                 ></textarea>
               </div>
             </div>
 
-            {/* Found Information */}
+            {/* Found Info */}
             <div>
               <h3 className="text-lg font-semibold mb-4 text-gray-800">Found Information</h3>
-              
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -135,11 +159,9 @@ const ReportFound = () => {
                     value={formData.foundLocation}
                     onChange={handleChange}
                     required
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Street, neighborhood, park, etc."
+                    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
-
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     Found Date *
@@ -150,53 +172,52 @@ const ReportFound = () => {
                     value={formData.foundDate}
                     onChange={handleChange}
                     required
-                    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               </div>
             </div>
 
-            {/* Contact Information */}
+            {/* Contact Info */}
             <div>
-              <h3 className="text-lg font-semibold mb-4 text-gray-800">Your Contact Information</h3>
-              
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Contact Info *
-                </label>
-                <input
-                  type="text"
-                  name="contactInfo"
-                  value={formData.contactInfo}
-                  onChange={handleChange}
-                  required
-                  className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="Phone number or email address"
-                />
-                <p className="text-sm text-gray-500 mt-1">
-                  This will be displayed publicly so the owner can contact you.
-                </p>
-              </div>
+              <h3 className="text-lg font-semibold mb-4 text-gray-800">Contact Information</h3>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Contact Info *
+              </label>
+              <input
+                type="text"
+                name="contactInfo"
+                value={formData.contactInfo}
+                onChange={handleChange}
+                required
+                className="w-full border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500"
+                placeholder="Phone number or email"
+              />
+            </div>
 
-              <div className="mt-4">
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Photo URL (Optional)
-                </label>
+            {/* Image Upload */}
+            <div>
+              <h3 className="text-lg font-semibold mb-4 text-gray-800">Upload a Photo (Optional)</h3>
+              <div
+                onClick={() => document.getElementById('fileInput').click()}
+                className="border-2 border-dashed border-gray-300 p-6 rounded-md text-center cursor-pointer hover:border-blue-400 transition"
+              >
+                {preview ? (
+                  <img src={preview} alt="Preview" className="mx-auto max-h-48 rounded-md object-cover" />
+                ) : (
+                  <p className="text-gray-500">Drag & drop an image here or click to select</p>
+                )}
                 <input
-                  type="url"
-                  name="image_path"
-                  value={formData.image_path}
-                  onChange={handleChange}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  placeholder="https://example.com/photo.jpg"
+                  id="fileInput"
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => handleFileChange(e.target.files[0])}
+                  className="hidden"
                 />
-                <p className="text-sm text-gray-500 mt-1">
-                  Link to a photo of the found pet. This helps owners identify their pet.
-                </p>
               </div>
             </div>
 
-            {/* Submit Button */}
+            {/* Submit */}
             <div className="flex justify-end space-x-4">
               <button
                 type="button"
@@ -208,24 +229,12 @@ const ReportFound = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="bg-blue-500 text-white px-6 py-2 rounded-md hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="bg-blue-500 text-white px-6 py-2 rounded-md hover:bg-blue-600 disabled:opacity-50"
               >
                 {loading ? 'Submitting...' : 'Submit Report'}
               </button>
             </div>
           </form>
-        </div>
-
-        {/* Safety Tips */}
-        <div className="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-6">
-          <h3 className="font-semibold text-blue-800 mb-2">🛡️ Safety Tips for Found Pets</h3>
-          <ul className="text-blue-700 text-sm space-y-1">
-            <li>• Approach the animal calmly and carefully</li>
-            <li>• Check for identification tags or microchip</li>
-            <li>• If the pet seems scared, don't force interaction</li>
-            <li>• Contact local animal control if the pet seems dangerous</li>
-            <li>• Keep the pet in a safe, secure location if possible</li>
-          </ul>
         </div>
       </div>
     </div>
